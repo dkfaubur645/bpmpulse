@@ -9,18 +9,18 @@ import { util } from '@kit.ArkTS';
  */
 
 /** 读取授权 URI 的 UTF-8 文本 */
-export function readTextFromUri(uri: string): string {
-  const file = fs.openSync(uri, fs.OpenMode.READ_ONLY);
+export async function readTextFromUri(uri: string): Promise<string> {
+  const file: fs.File = await fs.open(uri, fs.OpenMode.READ_ONLY);
   try {
-    const size: number = fs.statSync(file.fd).size;
+    const size: number = (await fs.stat(file.fd)).size;
     if (size <= 0) {
       return '';
     }
     const buffer: ArrayBuffer = new ArrayBuffer(size);
-    fs.readSync(file.fd, buffer);
+    await fs.read(file.fd, buffer);
     return util.TextDecoder.create('utf-8').decodeToString(new Uint8Array(buffer));
   } finally {
-    fs.closeSync(file);
+    await fs.close(file);
   }
 }
 

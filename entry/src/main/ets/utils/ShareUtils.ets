@@ -15,9 +15,12 @@ export async function shareTextFile(
   description: string
 ): Promise<void> {
   const filePath: string = `${context.cacheDir}/${fileName}`;
-  const file = fs.openSync(filePath, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
-  fs.writeSync(file.fd, content);
-  fs.closeSync(file);
+  const file: fs.File = await fs.open(filePath, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
+  try {
+    await fs.write(file.fd, content);
+  } finally {
+    await fs.close(file);
+  }
   const uri: string = fileUri.getUriFromPath(filePath);
   const shareData: systemShare.SharedData = new systemShare.SharedData({
     utd: utd.UniformDataType.TEXT,
